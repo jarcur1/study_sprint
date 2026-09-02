@@ -35,6 +35,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Timer? _timer;
   int _secondsRemaining = _defaultDuration;
+  int _completedSessions = 0;
 
   void _startTimer() {
     if (_timer != null || _secondsRemaining == 0) {
@@ -47,6 +48,7 @@ class _MyHomePageState extends State<MyHomePage> {
         _timer = null;
         setState(() {
           _secondsRemaining = 0;
+          _completedSessions++;
         });
       } else {
         setState(() {
@@ -104,6 +106,11 @@ class _MyHomePageState extends State<MyHomePage> {
               Text(
                 _formattedTime,
                 style: Theme.of(context).textTheme.displayLarge,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Completed Sessions: $_completedSessions',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 32),
               Wrap(
