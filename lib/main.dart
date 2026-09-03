@@ -32,10 +32,19 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   static const int _defaultDuration = 30;
+  static const List<int> _durationOptions = [30, 60, 300];
 
   Timer? _timer;
+  late final TextEditingController _topicController;
+  int _selectedDuration = _defaultDuration;
   int _secondsRemaining = _defaultDuration;
   int _completedSessions = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _topicController = TextEditingController(text: 'General Study');
+  }
 
   void _startTimer() {
     if (_timer != null || _secondsRemaining == 0) {
@@ -69,8 +78,26 @@ class _MyHomePageState extends State<MyHomePage> {
     _timer?.cancel();
     _timer = null;
     setState(() {
-      _secondsRemaining = _defaultDuration;
+      _secondsRemaining = _selectedDuration;
     });
+  }
+
+  void _selectDuration(int duration) {
+    if (_timer != null) {
+      return;
+    }
+
+    setState(() {
+      _selectedDuration = duration;
+      _secondsRemaining = duration;
+    });
+  }
+
+  String _durationLabel(int duration) {
+    if (duration < 60) {
+      return '$duration sec';
+    }
+    return '${duration ~/ 60} min';
   }
 
   String get _formattedTime {
@@ -82,6 +109,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void dispose() {
     _timer?.cancel();
+    _topicController.dispose();
     super.dispose();
   }
 
@@ -92,48 +120,82 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: Center(
-        child: Padding(
+      body: SafeArea(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Focus Timer',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 24),
-              Text(
-                _formattedTime,
-                style: Theme.of(context).textTheme.displayLarge,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Completed Sessions: $_completedSessions',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 32),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 12,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(
                 children: [
-                  ElevatedButton(
-                    onPressed: _timer == null && _secondsRemaining > 0
-                        ? _startTimer
-                        : null,
-                    child: const Text('Start'),
+                  Text(
+                    'Focus Timer',
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
-                  ElevatedButton(
-                    onPressed: _timer != null ? _pauseTimer : null,
-                    child: const Text('Pause'),
+                  const SizedBox(height: 24),
+                  TextField(
+                    controller: _topicController,
+                    enabled: _timer == null,
+                    textInputAction: TextInputAction.done,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: 'Study topic',
+                      prefixIcon: Icon(Icons.menu_book),
+                    ),
                   ),
-                  OutlinedButton(
-                    onPressed: _resetTimer,
-                    child: const Text('Reset'),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Sprint length',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: _durationOptions.map((duration) {
+                      return ChoiceChip(
+                        label: Text(_durationLabel(duration)),
+                        selected: _selectedDuration == duration,
+                        onSelected: _timer == null
+                            ? (_) => _selectDuration(duration)
+                            : null,
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    _formattedTime,
+                    style: Theme.of(context).textTheme.displayLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Completed Sessions: $_completedSessions',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 32),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 12,
+                    children: [
+                      ElevatedButton(
+                        onPressed: _timer == null && _secondsRemaining > 0
+                            ? _startTimer
+                            : null,
+                        child: const Text('Start'),
+                      ),
+                      ElevatedButton(
+                        onPressed: _timer != null ? _pauseTimer : null,
+                        child: const Text('Pause'),
+                      ),
+                      OutlinedButton(
+                        onPressed: _resetTimer,
+                        child: const Text('Reset'),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),
