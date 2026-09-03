@@ -1,17 +1,30 @@
-# study_sprint
+# Study Sprint
 
-A new Flutter project.
+A lightweight Flutter study dashboard for running focused work sessions and
+tracking progress toward a daily goal.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Name the topic you want to study.
+- Choose a 30-second, 1-minute, or 5-minute sprint.
+- Start, pause, and reset the focus timer.
+- Track progress toward a three-session daily goal.
+- Review or clear the current session history.
 
-A few resources to get you started if this is your first Flutter project:
+All progress is stored in memory, so closing the app starts a fresh day.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run the app
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Install the [Flutter SDK](https://docs.flutter.dev/get-started/install), then run:
+
+```sh
+flutter pub get
+flutter run
+```
+
+## Check the project
+
+```sh
+flutter analyze
+flutter test
+```

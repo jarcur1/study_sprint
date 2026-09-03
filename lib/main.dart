@@ -2,6 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+class _StudySession {
+  const _StudySession({required this.topic, required this.duration});
+
+  final String topic;
+  final int duration;
+}
+
 void main() {
   runApp(const MyApp());
 }
@@ -32,13 +39,14 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   static const int _defaultDuration = 30;
+  static const int _dailyGoal = 3;
   static const List<int> _durationOptions = [30, 60, 300];
 
   Timer? _timer;
   late final TextEditingController _topicController;
   int _selectedDuration = _defaultDuration;
   int _secondsRemaining = _defaultDuration;
-  int _completedSessions = 0;
+  final List<_StudySession> _sessionHistory = [];
 
   @override
   void initState() {
@@ -57,7 +65,14 @@ class _MyHomePageState extends State<MyHomePage> {
         _timer = null;
         setState(() {
           _secondsRemaining = 0;
-          _completedSessions++;
+          _sessionHistory.add(
+            _StudySession(
+              topic: _topicController.text.trim().isEmpty
+                  ? 'General Study'
+                  : _topicController.text.trim(),
+              duration: _selectedDuration,
+            ),
+          );
         });
       } else {
         setState(() {
@@ -98,6 +113,32 @@ class _MyHomePageState extends State<MyHomePage> {
       return '$duration sec';
     }
     return '${duration ~/ 60} min';
+  }
+
+  int get _completedSessions => _sessionHistory.length;
+
+  double get _goalProgress {
+    if (_completedSessions >= _dailyGoal) {
+      return 1.0;
+    }
+    return _completedSessions / _dailyGoal;
+  }
+
+  String get _goalMessage {
+    if (_completedSessions == 0) {
+      return 'Start your first sprint!';
+    }
+    if (_completedSessions >= _dailyGoal) {
+      return 'Daily goal complete!';
+    }
+
+    final remaining = _dailyGoal - _completedSessions;
+    final sprintLabel = remaining == 1 ? 'sprint' : 'sprints';
+    return '$remaining more $sprintLabel to reach your goal.';
+  }
+
+  void _clearHistory() {
+    setState(_sessionHistory.clear);
   }
 
   String get _formattedTime {
@@ -169,9 +210,17 @@ class _MyHomePageState extends State<MyHomePage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Completed Sessions: $_completedSessions',
+                    'Daily goal: $_completedSessions / $_dailyGoal sessions',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: _goalProgress,
+                    minHeight: 8,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(_goalMessage),
                   const SizedBox(height: 32),
                   Wrap(
                     alignment: WrapAlignment.center,
@@ -193,6 +242,53 @@ class _MyHomePageState extends State<MyHomePage> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 32),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Session History',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      if (_sessionHistory.isNotEmpty)
+                        TextButton.icon(
+                          onPressed: _clearHistory,
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('Clear'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (_sessionHistory.isEmpty)
+                    const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text(
+                          'Complete a sprint to add it to your history.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    )
+                  else
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _sessionHistory.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final sessionIndex = _sessionHistory.length - index - 1;
+                        final session = _sessionHistory[sessionIndex];
+                        return ListTile(
+                          leading: CircleAvatar(
+                            child: Text('${sessionIndex + 1}'),
+                          ),
+                          title: Text(session.topic),
+                          subtitle: Text(_durationLabel(session.duration)),
+                          trailing: const Icon(Icons.check_circle_outline),
+                        );
+                      },
+                    ),
                 ],
               ),
             ),
